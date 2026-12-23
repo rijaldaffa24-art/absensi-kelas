@@ -1,62 +1,85 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Absensi QR Pro</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Santri - Pilih Kelas</title>
 <script src="https://unpkg.com/html5-qrcode"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Arial;background:linear-gradient(135deg,#4f46e5,#7c3aed,#ec4899);min-height:100vh;padding:15px}
-.top{max-width:900px;margin:auto;background:rgba(255,255,255,.95);border-radius:20px;padding:20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
-.top h1{margin:0;background:linear-gradient(90deg,#4f46e5,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:28px}
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin:15px 0}
-.stat{background:#f8fafc;border-radius:15px;padding:12px}
-.stat b{font-size:22px;display:block}.hadir{color:#16a34a}.izin{color:#f59e0b}.sakit{color:#3b82f6}.alpa{color:#ef4444}
-.card{max-width:900px;margin:15px auto;background:white;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
-h3{margin:0 0 10px}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin-top:8px}
-.row{display:flex;gap:10px}.row button{flex:1}
-button{padding:12px;border:none;border-radius:12px;font-weight:bold;cursor:pointer;margin-top:8px;width:100%}
-.b1{background:#4f46e5;color:white}.b2{background:#16a34a;color:white}.b3{background:#f59e0b;color:white}.b4{background:#0ea5e9;color:white}.b5{background:#ef4444;color:white}.b6{background:#111827;color:white}
-#reader{margin-top:10px;display:none;border-radius:15px;overflow:hidden}
-#qrBox{display:none;text-align:center;background:#eef2ff;padding:15px;border-radius:15px;margin-top:10px}
-#qrBox img{width:180px;height:180px;background:white;padding:10px;border-radius:12px}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}th,td{padding:10px;border-bottom:1px solid #eee;text-align:center}th{background:#111827;color:white}
-.badge{padding:4px 10px;border-radius:20px;color:white;font-size:12px}.Hadir{background:#16a34a}.Izin{background:#f59e0b}.Sakit{background:#3b82f6}.Alpa{background:#ef4444}
-.small{padding:6px 10px;font-size:12px;width:auto;margin:2px}
-@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.row{flex-direction:column}}
+*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',Arial;background:#020617;color:white;padding:15px}
+.card{max-width:500px;margin:auto;background:#0f172a;border:1px solid #1e3a8a;border-radius:20px;padding:20px}
+h1{text-align:center;color:#93c5fd;font-size:24px;margin:0}h3{color:#93c5fd}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #1e3a8a;background:#1e293b;color:white;margin-top:8px}
+button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;margin-top:10px;cursor:pointer}
+.bBiru{background:#123a6b;color:#bfdbfe}.bHijau{background:#16a34a;color:white}.bMerah{background:#ef4444;color:white}.bKuning{background:#f59e0b;color:white}.bPutih{background:white;color:#111}
+.hidden{display:none}#reader{margin-top:10px;display:none;border-radius:15px;overflow:hidden}
+#qrBox{display:none;text-align:center;background:#1e293b;padding:15px;border-radius:15px;margin-top:10px}#qrBox img{width:180px;background:white;padding:10px;border-radius:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}th,td{padding:8px;border-bottom:1px solid #1e3a8a;text-align:center}th{color:#93c5fd}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:#1e293b;padding:12px;border-radius:12px;text-align:center}.stat b{font-size:20px;display:block;color:#93c5fd}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px}.ok{background:#16a34a}
+.filterBox{background:#1e293b;padding:12px;border-radius:12px;margin-top:10px;text-align:center}
 </style>
 </head>
 <body>
-<div class="top"><h1>🎓 ABSENSI QR PRO</h1><p style="color:#666;margin:5px">Absensi Modern • Scan QR • Rekap Otomatis</p>
-<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><input id="kelas" value="XII TKJ 1" style="max-width:200px"><input type="date" id="tanggal" style="max-width:200px"></div>
-<div class="stats"><div class="stat"><b class="hadir" id="cHadir">0</b>Hadir</div><div class="stat"><b class="izin" id="cIzin">0</b>Izin</div><div class="stat"><b class="sakit" id="cSakit">0</b>Sakit</div><div class="stat"><b class="alpa" id="cAlpa">0</b>Alpa</div></div>
+<div class="card" id="halLogin">
+<h1>🕌 ABSENSI SANTRI<br>QR CODE</h1>
+<p style="text-align:center;color:#94a3b8">Kelas 1 SMP - 3 SMA • Anti Absen Ganda</p>
+<select id="role"><option value="Admin">Login Sebagai ADMIN</option><option value="Pengurus">Login Sebagai PENGURUS</option></select>
+<input id="pass" type="password" placeholder="Password (coba: admin123)">
+<button class="bBiru" onclick="login()">MASUK →</button>
+<p style="font-size:12px;color:#94a3b8;text-align:center">Admin: admin123<br>Pengurus: pengurus123</p>
 </div>
 
-<div class="card"><h3>👤 1. Buat QR Siswa Baru</h3><input id="namaBaru" placeholder="Ketik nama siswa, contoh: Daffa Rijal"><div class="row"><button class="b1" onclick="buatQR()">✨ Buat QR</button><button class="b4" onclick="tambahManual()">➕ Tambah Manual</button></div>
-<div id="qrBox"><b id="qrNama"></b><br><br><img id="qrImg"><br><button class="b2" onclick="downloadQR()">⬇️ Download QR Ini</button><p style="font-size:12px;color:#666">Simpan QR ini, bagikan ke siswa. Nanti di-scan pas absen.</p></div></div>
+<div class="card hidden" id="halAdmin">
+<h1>👤 ADMIN</h1><h3>Kelola Data Santri</h3>
+<input id="namaSantri" placeholder="Nama Santri...">
+<label style="font-size:13px;color:#94a3b8">Pilih Kelas Santri</label>
+<select id="kelasSantri"><option>1 SMP</option><option>2 SMP</option><option>3 SMP</option><option>1 SMA</option><option>2 SMA</option><option>3 SMA</option></select>
+<button class="bBiru" onclick="tambahSantri()">+ Tambah Santri</button>
+<div id="qrBox"><b id="qrNama"></b><br><br><img id="qrImg"><br><button class="bHijau" onclick="downloadQR()">⬇️ Download QR Santri</button></div>
+<h3>📋 Daftar Santri (<span id="jmlSantri">0</span>)</h3>
+<label style="font-size:13px;color:#94a3b8">Filter Kelas</label>
+<select id="filterAdmin" onchange="tampilkan()"><option value="Semua">Semua Kelas</option><option>1 SMP</option><option>2 SMP</option><option>3 SMP</option><option>1 SMA</option><option>2 SMA</option><option>3 SMA</option></select>
+<table><thead><tr><th>Nama</th><th>Kelas</th><th>QR</th><th>Hapus</th></tr></thead><tbody id="listSantri"></tbody></table>
+<button class="bHijau" onclick="kePengurus()">Lanjut → Ke Halaman Pengurus</button>
+<button class="bMerah" onclick="logout()">Keluar</button>
+</div>
 
-<div class="card"><h3>📷 2. Scan Absensi</h3><div class="row"><button class="b2" onclick="mulaiScan()">📷 Buka Kamera & Scan</button><button class="b5" onclick="stopScan()">Tutup Kamera</button></div><div id="reader"></div><p id="status" style="text-align:center;color:#666">Kamera belum dibuka</p></div>
-
-<div class="card"><h3>📋 3. Daftar Siswa Hari Ini</h3><div class="row"><button class="b6" onclick="exportCSV()">📥 Export ke Excel</button><button class="b5" onclick="hapusSemua()">🗑️ Hapus Semua</button></div>
-<table><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Jam</th><th>QR / Aksi</th></tr></thead><tbody id="list"></tbody></table><p id="kosong" style="text-align:center;color:#999">Belum ada siswa. Buat QR dulu / Scan QR siswa.</p></div>
+<div class="card hidden" id="halPengurus">
+<h1>📷 PENGURUS SCAN</h1>
+<label>Pilih Kelas</label>
+<select id="waktu" onchange="tampilkan()"><option>1 SMP</option><option>2 SMP</option><option>3 SMP</option><option>1 SMA</option><option>2 SMA</option><option>3 SMA</option></select>
+<input type="date" id="tanggal" onchange="tampilkan()">
+<div class="stat" style="margin-top:12px"><div><b id="cHadir">0</b>Sudah Absen - <span id="kelasAktif">1 SMP</span></div><div><b id="cTotal">0</b>Total Santri Kelas Ini</div></div>
+<div class="filterBox">Menampilkan hanya kelas: <b id="kelasLabel" style="color:#93c5fd">1 SMP</b></div>
+<button class="bHijau" onclick="mulaiScan()">📷 Buka Kamera & Scan QR Santri</button>
+<button class="bMerah" onclick="stopScan()">Tutup Kamera</button>
+<div id="reader"></div><p id="status" style="text-align:center;color:#94a3b8">Kamera belum dibuka</p>
+<h3>✅ Rekap Kehadiran - <span id="rekapKelas">1 SMP</span></h3>
+<table><thead><tr><th>Nama</th><th>Kelas</th><th>Jam</th><th>Status</th></tr></thead><tbody id="listAbsen"></tbody></table>
+<div style="display:flex;gap:10px"><button class="bPutih" onclick="exportCSV()">📥 Laporan Kelas Ini (Excel)</button><button class="bKuning" onclick="resetAbsen()">Reset Kelas Ini</button></div>
+<button class="bBiru" onclick="keAdmin()">← Kembali ke Admin</button>
+<button class="bMerah" onclick="logout()">Keluar</button>
+</div>
 
 <script>
-var siswa=JSON.parse(localStorage.getItem("siswaPro")||"[]");
-var scanner=null; var qrNamaTerakhir="";
+var santri=JSON.parse(localStorage.getItem("santri")||"[]");
+var absen=JSON.parse(localStorage.getItem("absen")||"[]");
+var scanner=null; var qrTerakhir="";
 document.getElementById("tanggal").valueAsDate=new Date();
-function simpan(){localStorage.setItem("siswaPro",JSON.stringify(siswa));}
-function buatQR(){var n=document.getElementById("namaBaru").value.trim();if(!n){alert("Isi nama dulu!");return;}qrNamaTerakhir=n;document.getElementById("qrBox").style.display="block";document.getElementById("qrNama").innerText="QR - "+n;document.getElementById("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent("ABSENSI:"+n);document.getElementById("namaBaru").value="";tambahKeDaftar(n,"Hadir");}
-function downloadQR(){if(!qrNamaTerakhir){alert("Buat QR dulu!");return;}var a=document.createElement("a");a.href=document.getElementById("qrImg").src;a.download="QR-"+qrNamaTerakhir+".png";a.target="_blank";a.click();alert("QR tersimpan! Cek Galeri / Download HP kamu.");}
-function tambahManual(){var n=document.getElementById("namaBaru").value.trim();if(!n){alert("Isi nama dulu!");return;}tambahKeDaftar(n,"Hadir");document.getElementById("namaBaru").value="";}
-function tambahKeDaftar(nama,status){if(siswa.find(s=>s.nama===nama)){alert(nama+" sudah ada!");return;}siswa.push({nama:nama,status:status,jam:new Date().toLocaleTimeString("id-ID")});simpan();tampilkan();}
-function mulaiScan(){document.getElementById("reader").style.display="block";document.getElementById("status").innerText="Arahkan kamera ke QR siswa...";scanner=new Html5Qrcode("reader");scanner.start({facingMode:"environment"},{fps:10,qrbox:250},function(txt){var nama=txt.replace("ABSENSI:","");if(siswa.find(s=>s.nama===nama)){alert(nama+" sudah absen!");return;}tambahKeDaftar(nama,"Hadir");alert("BERHASIL ✅ "+nama+" HADIR");});}
-function stopScan(){if(scanner){scanner.stop();}document.getElementById("reader").style.display="none";document.getElementById("status").innerText="Kamera ditutup";}
-function ubahStatus(i,val){siswa[i].status=val;simpan();tampilkan();}
-function hapusSatu(i){siswa.splice(i,1);simpan();tampilkan();}
-function hapusSemua(){if(confirm("Hapus semua siswa?")){siswa=[];simpan();tampilkan();}}
-function downloadSatu(nama){var a=document.createElement("a");a.href="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent("ABSENSI:"+nama);a.download="QR-"+nama+".png";a.target="_blank";a.click();}
-function exportCSV(){if(!siswa.length){alert("Belum ada data!");return;}var csv="No,Nama,Status,Jam,Kelas,Tanggal\n";siswa.forEach((s,i)=>{csv+=(i+1)+","+s.nama+","+s.status+","+s.jam+","+document.getElementById("kelas").value+","+document.getElementById("tanggal").value+"\n";});var b=new Blob([csv],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Absensi-"+document.getElementById("tanggal").value+".csv";a.click();}
-function tampilkan(){var list=document.getElementById("list");list.innerHTML="";var h=0,i2=0,s=0,a=0;siswa.forEach((x,idx)=>{if(x.status=="Hadir")h++;if(x.status=="Izin")i2++;if(x.status=="Sakit")s++;if(x.status=="Alpa")a++;var tr=document.createElement("tr");tr.innerHTML="<td>"+(idx+1)+"</td><td><b>"+x.nama+"</b></td><td><select onchange='ubahStatus("+idx+",this.value)'><option "+(x.status=="Hadir"?"selected":"")+">Hadir</option><option "+(x.status=="Izin"?"selected":"")+">Izin</option><option "+(x.status=="Sakit"?"selected":"")+">Sakit</option><option "+(x.status=="Alpa"?"selected":"")+">Alpa</option></select></td><td>"+x.jam+"</td><td><button class='small b4' onclick='downloadSatu(\""+x.nama+"\")'>⬇️ QR</button><button class='small b5' onclick='hapusSatu("+idx+")'>Hapus</button></td>";list.appendChild(tr);});document.getElementById("cHadir").innerText=h;document.getElementById("cIzin").innerText=i2;document.getElementById("cSakit").innerText=s;document.getElementById("cAlpa").innerText=a;document.getElementById("kosong").style.display=siswa.length?"none":"block";}
+function simpan(){localStorage.setItem("santri",JSON.stringify(santri));localStorage.setItem("absen",JSON.stringify(absen));}
+function login(){var r=document.getElementById("role").value;var p=document.getElementById("pass").value;if(r=="Admin"&&p=="admin123"){show("halAdmin");}else if(r=="Pengurus"&&p=="pengurus123"){show("halPengurus");}else{alert("Password salah! Admin: admin123 / Pengurus: pengurus123");}tampilkan();}
+function show(id){["halLogin","halAdmin","halPengurus"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");}
+function logout(){show("halLogin");}
+function kePengurus(){show("halPengurus");} function keAdmin(){show("halAdmin");}
+function tambahSantri(){var n=document.getElementById("namaSantri").value.trim();var k=document.getElementById("kelasSantri").value;if(!n){alert("Isi nama santri dulu!");return;}if(santri.find(s=>s.nama==n)){alert("Santri sudah ada!");return;}santri.push({nama:n,kelas:k});qrTerakhir=n;document.getElementById("qrBox").style.display="block";document.getElementById("qrNama").innerText="QR - "+n+" ("+k+")";document.getElementById("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent("SANTRI:"+n+"|"+k);document.getElementById("namaSantri").value="";simpan();tampilkan();alert("Santri "+n+" kelas "+k+" ditambah + QR dibuat ✅");}
+function downloadQR(){if(!qrTerakhir){alert("Buat QR dulu!");return;}var a=document.createElement("a");a.href=document.getElementById("qrImg").src;a.download="QR-"+qrTerakhir+".png";a.target="_blank";a.click();}
+function buatQRUlang(nama,kelas){qrTerakhir=nama;document.getElementById("qrBox").style.display="block";document.getElementById("qrNama").innerText="QR - "+nama+" ("+kelas+")";document.getElementById("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent("SANTRI:"+nama+"|"+kelas);window.scrollTo(0,0);alert("QR "+nama+" muncul di atas, klik Download");}
+function hapusSantri(i){santri.splice(i,1);simpan();tampilkan();}
+function mulaiScan(){document.getElementById("reader").style.display="block";document.getElementById("status").innerText="Arahkan kamera ke QR santri kelas "+document.getElementById("waktu").value+"...";scanner=new Html5Qrcode("reader");scanner.start({facingMode:"environment"},{fps:10,qrbox:250},function(txt){var bersih=txt.replace("SANTRI:","");var parts=bersih.split("|");var nama=parts[0];var kelasQR=parts[1]||"";var kelasPilih=document.getElementById("waktu").value;var tgl=document.getElementById("tanggal").value;if(kelasQR&&kelasQR!==kelasPilih){alert("⛔ SALAH KELAS! Santri ini kelas "+kelasQR+", kamu lagi pilih kelas "+kelasPilih+". Ganti kelas dulu!");return;}var cek=absen.find(a=>a.nama==nama&&a.kelas==kelasPilih&&a.tanggal==tgl);if(cek){alert("⛔ TOLAK! "+nama+" SUDAH ABSEN kelas "+kelasPilih+" hari ini. Absensi ganda ditolak!");return;}if(!santri.find(s=>s.nama==nama)){alert("Santri "+nama+" belum terdaftar di Admin!");return;}absen.push({nama:nama,kelas:kelasPilih,tanggal:tgl,jam:new Date().toLocaleTimeString("id-ID")});simpan();tampilkan();alert("✅ BERHASIL! "+nama+" ("+kelasPilih+") absen tersimpan.");});}
+function stopScan(){if(scanner)scanner.stop();document.getElementById("reader").style.display="none";document.getElementById("status").innerText="Kamera ditutup";}
+function resetAbsen(){var k=document.getElementById("waktu").value;if(confirm("Reset absen kelas "+k+" hari ini?")){var tgl=document.getElementById("tanggal").value;absen=absen.filter(a=>!(a.kelas==k&&a.tanggal==tgl));simpan();tampilkan();}}
+function exportCSV(){var k=document.getElementById("waktu").value;var tgl=document.getElementById("tanggal").value;var data=absen.filter(a=>a.kelas==k&&a.tanggal==tgl);if(!data.length){alert("Belum ada absen kelas "+k+"!");return;}var csv="Nama,Kelas,Tanggal,Jam\n";data.forEach(a=>csv+=a.nama+","+a.kelas+","+a.tanggal+","+a.jam+"\n");var b=new Blob([csv],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Laporan-"+k+"-"+tgl+".csv";a.click();}
+function tampilkan(){var filterAdmin=document.getElementById("filterAdmin").value;var ls=document.getElementById("listSantri");ls.innerHTML="";var tampilSantri=santri.filter(s=>filterAdmin=="Semua"||s.kelas==filterAdmin);tampilSantri.forEach(s=>{var idx=santri.indexOf(s);ls.innerHTML+="<tr><td><b>"+s.nama+"</b></td><td>"+s.kelas+"</td><td><button style='width:auto;padding:6px' class='bBiru' onclick='buatQRUlang(\""+s.nama+"\",\""+s.kelas+"\")'>QR</button></td><td><button style='width:auto;padding:6px' class='bMerah' onclick='hapusSantri("+idx+")'>X</button></td></tr>";});document.getElementById("jmlSantri").innerText=santri.length;var kelasPilih=document.getElementById("waktu").value;var tgl=document.getElementById("tanggal").value;document.getElementById("kelasAktif").innerText=kelasPilih;document.getElementById("kelasLabel").innerText=kelasPilih;document.getElementById("rekapKelas").innerText=kelasPilih;var santriKelas=santri.filter(s=>s.kelas==kelasPilih);document.getElementById("cTotal").innerText=santriKelas.length;var la=document.getElementById("listAbsen");la.innerHTML="";var hariIni=absen.filter(a=>a.tanggal==tgl&&a.kelas==kelasPilih);document.getElementById("cHadir").innerText=hariIni.length;hariIni.forEach(a=>{la.innerHTML+="<tr><td>"+a.nama+"</td><td>"+a.kelas+"</td><td>"+a.jam+"</td><td><span class='badge ok'>Tersimpan</span></td></tr>";});}
 tampilkan();
 </script>
 </body>
