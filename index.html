@@ -1,70 +1,82 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Absensi Kelas</title>
+<title>Absensi QR Kelas</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
 <style>
 body{background:#f1f5f9;font-family:Arial;padding:15px;margin:0}
 .card{background:white;max-width:800px;margin:auto;padding:20px;border-radius:15px}
 h1{text-align:center;color:#1e3a8a;margin:0}
 p{text-align:center;color:#666}
-input,button,select{padding:10px;border-radius:8px;border:1px solid #ccc;width:100%;box-sizing:border-box}
-.row{display:flex;gap:10px;margin-top:10px}
-#btnTambah{background:#2563eb;color:white;border:none;font-weight:bold}
+input,button,select{padding:12px;border-radius:8px;border:1px solid #ccc;width:100%;box-sizing:border-box;margin-top:8px}
+.btn-blue{background:#2563eb;color:white;border:none;font-weight:bold}
+.btn-green{background:#16a34a;color:white;border:none;font-weight:bold}
+.btn-red{background:#ef4444;color:white;border:none;font-weight:bold}
+#reader{width:100%;margin-top:10px;display:none}
+#qrBox{text-align:center;margin-top:10px;display:none;background:#f8fafc;padding:15px;border-radius:10px}
 table{width:100%;border-collapse:collapse;margin-top:15px}
 th,td{border:1px solid #ddd;padding:8px;text-align:center}
 th{background:#1e3a8a;color:white}
-.hapus{background:#ef4444;color:white;border:none;padding:6px;border-radius:6px}
 </style>
 </head>
 <body>
 <div class="card">
-<h1>ABSENSI KELAS</h1>
-<p>Aplikasi Absensi Siswa</p>
-<label>Kelas</label><input id="kelas" value="XII TKJ 1"><br><br>
-<label>Tanggal</label><input type="date" id="tanggal"><br><br>
-<div class="row"><input id="namaSiswa" placeholder="Nama Siswa..."><button id="btnTambah">+ Tambah Siswa</button></div>
-<table><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="list"></tbody></table>
-<p id="info">Belum ada siswa, tambahkan dulu</p>
+<h1>ABSENSI QR KELAS</h1>
+<p>Scan QR Pakai Kamera HP</p>
+<label>Kelas</label><input id="kelas" value="XII TKJ 1">
+<label>Tanggal</label><input type="date" id="tanggal">
+<hr>
+<label>1. Buat QR Siswa</label>
+<input id="namaBaru" placeholder="Ketik Nama Siswa...">
+<button class="btn-blue" onclick="buatQR()">Buat QR Siswa</button>
+<div id="qrBox">
+<b id="qrNama"></b><br><br>
+<img id="qrImg" src=""><br>
+<small>Screenshot / Print QR ini untuk siswa</small>
+</div>
+<hr>
+<label>2. Absen Pakai Kamera</label>
+<button class="btn-green" onclick="mulaiScan()">📷 Buka Kamera & Scan QR</button>
+<button class="btn-red" onclick="stopScan()">Tutup Kamera</button>
+<div id="reader"></div>
+<p id="status">Kamera belum dibuka</p>
+<table><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Jam</th></tr></thead><tbody id="list"></tbody></table>
+<p id="total">Total Hadir: 0</p>
 </div>
 <script>
-var daftar = [];
-var tanggalInput = document.getElementById("tanggal");
-tanggalInput.valueAsDate = new Date();
-document.getElementById("btnTambah").addEventListener("click", function(){
-  var nama = document.getElementById("namaSiswa").value;
-  if(nama == ""){ alert("Isi nama dulu!"); return; }
-  daftar.push(nama);
-  document.getElementById("namaSiswa").value = "";
-  tampilkan();
-  alert("Berhasil tambah: " + nama);
-});
+var daftar=[];
+var scanner=null;
+document.getElementById("tanggal").valueAsDate=new Date();
+function buatQR(){
+  var nama=document.getElementById("namaBaru").value;
+  if(!nama){alert("Isi nama dulu!");return;}
+  document.getElementById("qrBox").style.display="block";
+  document.getElementById("qrNama").innerText=nama;
+  document.getElementById("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+encodeURIComponent(nama);
+  document.getElementById("namaBaru").value="";
+}
+function mulaiScan(){
+  document.getElementById("reader").style.display="block";
+  document.getElementById("status").innerText="Arahkan kamera ke QR siswa...";
+  scanner=new Html5Qrcode("reader");
+  scanner.start({facingMode:"environment"},{fps:10,qrbox:250},function(nama){
+    if(daftar.indexOf(nama)===-1){
+      daftar.push(nama);
+      tampilkan();
+      alert("BERHASIL! "+nama+" HADIR ✅");
+    } else { alert(nama+" sudah absen!"); }
+  });
+}
+function stopScan(){ if(scanner){scanner.stop();} document.getElementById("reader").style.display="none"; document.getElementById("status").innerText="Kamera ditutup"; }
 function tampilkan(){
-  var list = document.getElementById("list");
-  list.innerHTML = "";
+  var list=document.getElementById("list"); list.innerHTML="";
   for(var i=0;i<daftar.length;i++){
-    var tr = document.createElement("tr");
-    var td1 = document.createElement("td"); td1.innerText = i+1;
-    var td2 = document.createElement("td"); td2.innerText = daftar[i];
-    var td3 = document.createElement("td");
-    var sel = document.createElement("select");
-    var o1 = document.createElement("option"); o1.text = "Hadir";
-    var o2 = document.createElement("option"); o2.text = "Izin";
-    var o3 = document.createElement("option"); o3.text = "Sakit";
-    var o4 = document.createElement("option"); o4.text = "Alpa";
-    sel.appendChild(o1); sel.appendChild(o2); sel.appendChild(o3); sel.appendChild(o4);
-    td3.appendChild(sel);
-    var td4 = document.createElement("td");
-    var btn = document.createElement("button"); btn.innerText = "Hapus"; btn.className = "hapus";
-    btn.setAttribute("data-i", i);
-    btn.addEventListener("click", function(){ daftar.splice(this.getAttribute("data-i"),1); tampilkan(); });
-    td4.appendChild(btn);
-    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
-    list.appendChild(tr);
+    var jam=new Date().toLocaleTimeString("id-ID");
+    list.innerHTML+="<tr><td>"+(i+1)+"</td><td>"+daftar[i]+"</td><td>Hadir ✅</td><td>"+jam+"</td></tr>";
   }
-  if(daftar.length > 0){ document.getElementById("info").innerText = "Total siswa: " + daftar.length; }
+  document.getElementById("total").innerText="Total Hadir: "+daftar.length;
 }
 </script>
 </body>
