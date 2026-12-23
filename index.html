@@ -22,7 +22,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}th,td{p
 <body>
 <div class="card" id="halLogin">
 <h1>🕌 ABSENSI SANTRI<br>QR CODE</h1>
-<p style="text-align:center;color:#94a3b8">Kelas 1 SMP - 3 SMA • Anti Absen Ganda</p>
+<p style="text-align:center;color:#94a3b8">Kelas 1 SMP - 3 SMA • Anti Absen Ganda • Ada Suara + Getar</p>
 <select id="role"><option value="Admin">Login Sebagai ADMIN</option><option value="Pengurus">Login Sebagai PENGURUS</option></select>
 <input id="pass" type="password" placeholder="Password (coba: admin123)">
 <button class="bBiru" onclick="login()">MASUK →</button>
@@ -67,6 +67,14 @@ var absen=JSON.parse(localStorage.getItem("absen")||"[]");
 var scanner=null; var qrTerakhir="";
 document.getElementById("tanggal").valueAsDate=new Date();
 function simpan(){localStorage.setItem("santri",JSON.stringify(santri));localStorage.setItem("absen",JSON.stringify(absen));}
+function bunyiSukses(){
+  try{var a=new (window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator();var g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=1500;o.type="sine";o.start();setTimeout(()=>{o.stop();a.close();},250);}catch(e){}
+  try{navigator.vibrate(100);}catch(e){}
+}
+function bunyiGagal(){
+  try{var a=new (window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator();var g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=250;o.type="sawtooth";o.start();setTimeout(()=>{o.stop();a.close();},900);}catch(e){}
+  try{navigator.vibrate([400,100,400,100,400]);}catch(e){}
+}
 function login(){var r=document.getElementById("role").value;var p=document.getElementById("pass").value;if(r=="Admin"&&p=="admin123"){show("halAdmin");}else if(r=="Pengurus"&&p=="pengurus123"){show("halPengurus");}else{alert("Password salah! Admin: admin123 / Pengurus: pengurus123");}tampilkan();}
 function show(id){["halLogin","halAdmin","halPengurus"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");}
 function logout(){show("halLogin");}
@@ -75,7 +83,7 @@ function tambahSantri(){var n=document.getElementById("namaSantri").value.trim()
 function downloadQR(){if(!qrTerakhir){alert("Buat QR dulu!");return;}var a=document.createElement("a");a.href=document.getElementById("qrImg").src;a.download="QR-"+qrTerakhir+".png";a.target="_blank";a.click();}
 function buatQRUlang(nama,kelas){qrTerakhir=nama;document.getElementById("qrBox").style.display="block";document.getElementById("qrNama").innerText="QR - "+nama+" ("+kelas+")";document.getElementById("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent("SANTRI:"+nama+"|"+kelas);window.scrollTo(0,0);alert("QR "+nama+" muncul di atas, klik Download");}
 function hapusSantri(i){santri.splice(i,1);simpan();tampilkan();}
-function mulaiScan(){document.getElementById("reader").style.display="block";document.getElementById("status").innerText="Arahkan kamera ke QR santri kelas "+document.getElementById("waktu").value+"...";scanner=new Html5Qrcode("reader");scanner.start({facingMode:"environment"},{fps:10,qrbox:250},function(txt){var bersih=txt.replace("SANTRI:","");var parts=bersih.split("|");var nama=parts[0];var kelasQR=parts[1]||"";var kelasPilih=document.getElementById("waktu").value;var tgl=document.getElementById("tanggal").value;if(kelasQR&&kelasQR!==kelasPilih){alert("⛔ SALAH KELAS! Santri ini kelas "+kelasQR+", kamu lagi pilih kelas "+kelasPilih+". Ganti kelas dulu!");return;}var cek=absen.find(a=>a.nama==nama&&a.kelas==kelasPilih&&a.tanggal==tgl);if(cek){alert("⛔ TOLAK! "+nama+" SUDAH ABSEN kelas "+kelasPilih+" hari ini. Absensi ganda ditolak!");return;}if(!santri.find(s=>s.nama==nama)){alert("Santri "+nama+" belum terdaftar di Admin!");return;}absen.push({nama:nama,kelas:kelasPilih,tanggal:tgl,jam:new Date().toLocaleTimeString("id-ID")});simpan();tampilkan();alert("✅ BERHASIL! "+nama+" ("+kelasPilih+") absen tersimpan.");});}
+function mulaiScan(){document.getElementById("reader").style.display="block";document.getElementById("status").innerText="Arahkan kamera ke QR santri kelas "+document.getElementById("waktu").value+"...";scanner=new Html5Qrcode("reader");scanner.start({facingMode:"environment"},{fps:10,qrbox:250},function(txt){var bersih=txt.replace("SANTRI:","");var parts=bersih.split("|");var nama=parts[0];var kelasQR=parts[1]||"";var kelasPilih=document.getElementById("waktu").value;var tgl=document.getElementById("tanggal").value;if(kelasQR&&kelasQR!==kelasPilih){bunyiGagal();alert("⛔ SALAH KELAS! Santri ini kelas "+kelasQR+", kamu lagi pilih kelas "+kelasPilih+".");return;}var cek=absen.find(a=>a.nama==nama&&a.kelas==kelasPilih&&a.tanggal==tgl);if(cek){bunyiGagal();alert("⛔ TOLAK! "+nama+" SUDAH ABSEN kelas "+kelasPilih+" hari ini. Absensi ganda ditolak!");return;}if(!santri.find(s=>s.nama==nama)){bunyiGagal();alert("Santri "+nama+" belum terdaftar di Admin!");return;}absen.push({nama:nama,kelas:kelasPilih,tanggal:tgl,jam:new Date().toLocaleTimeString("id-ID")});simpan();tampilkan();bunyiSukses();alert("✅ BERHASIL! "+nama+" ("+kelasPilih+") absen tersimpan.");});}
 function stopScan(){if(scanner)scanner.stop();document.getElementById("reader").style.display="none";document.getElementById("status").innerText="Kamera ditutup";}
 function resetAbsen(){var k=document.getElementById("waktu").value;if(confirm("Reset absen kelas "+k+" hari ini?")){var tgl=document.getElementById("tanggal").value;absen=absen.filter(a=>!(a.kelas==k&&a.tanggal==tgl));simpan();tampilkan();}}
 function exportCSV(){var k=document.getElementById("waktu").value;var tgl=document.getElementById("tanggal").value;var data=absen.filter(a=>a.kelas==k&&a.tanggal==tgl);if(!data.length){alert("Belum ada absen kelas "+k+"!");return;}var csv="Nama,Kelas,Tanggal,Jam\n";data.forEach(a=>csv+=a.nama+","+a.kelas+","+a.tanggal+","+a.jam+"\n");var b=new Blob([csv],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Laporan-"+k+"-"+tgl+".csv";a.click();}
