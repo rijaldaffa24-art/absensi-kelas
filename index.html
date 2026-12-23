@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Kelas</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f1f5f9;margin:0;padding:15px}
+.card{background:white;max-width:800px;margin:auto;padding:20px;border-radius:15px;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+h1{text-align:center;color:#1e3a8a;margin:5px 0}
+p{text-align:center;color:#64748b;margin-top:0}
+input,select,button{padding:10px;border-radius:8px;border:1px solid #cbd5e1;width:100%}
+.row{display:flex;gap:10px;margin-top:10px}
+.row button{background:#2563eb;color:white;border:none;cursor:pointer;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #e2e8f0;padding:8px;text-align:center;font-size:14px}
+th{background:#1e3a8a;color:white}
+select{padding:6px}
+.del{background:#ef4444;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer}
+.top{display:flex;gap:10px;flex-wrap:wrap}
+.top div{flex:1}
+.rekap{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.box{flex:1;background:#eff6ff;padding:12px;border-radius:10px;text-align:center}
+.box b{font-size:22px;display:block}
+.btn2{margin-top:15px;display:flex;gap:10px}
+.btn2 button{cursor:pointer;font-weight:bold}
+.excel{background:#16a34a;color:white;border:none}
+.reset{background:#f59e0b;color:white;border:none}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>📋 ABSENSI KELAS</h1>
+<p>Aplikasi Absensi Siswa</p>
+<div class="top"><div><label>Kelas</label><input id="kelas" value="XII TKJ 1"></div><div><label>Tanggal</label><input type="date" id="tanggal"></div></div>
+<div class="row"><input id="namaSiswa" placeholder="Nama Siswa..."><button onclick="tambahSiswa()">+ Tambah Siswa</button></div>
+<div class="rekap"><div class="box">Hadir<b id="jHadir">0</b></div><div class="box">Izin<b id="jIzin">0</b></div><div class="box">Sakit<b id="jSakit">0</b></div><div class="box">Alpa<b id="jAlpa">0</b></div></div>
+<table><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="list"></tbody></table>
+<div class="btn2"><button class="excel" onclick="downloadCSV()">⬇ Download CSV</button><button class="reset" onclick="resetAbsen()">Reset</button></div>
+</div>
+<script>
+let siswa=JSON.parse(localStorage.getItem('siswa')||'[]');let absen=JSON.parse(localStorage.getItem('absen')||'{}');
+document.getElementById('tanggal').valueAsDate=new Date();const tgl=()=>document.getElementById('tanggal').value;
+function simpan(){localStorage.setItem('siswa',JSON.stringify(siswa));localStorage.setItem('absen',JSON.stringify(absen));tampil();}
+function tambahSiswa(){let n=document.getElementById('namaSiswa').value.trim();if(!n)return alert('Isi nama dulu!');siswa.push(n);document.getElementById('namaSiswa').value='';simpan();}
+function hapus(i){if(confirm('Hapus?')){siswa.splice(i,1);simpan();}}
+function ubahStatus(i,v){if(!absen[tgl()])absen[tgl()]={};absen[tgl()][i]=v;simpan();}
+function tampil(){let h='';let a=0,b=0,c=0,d=0;siswa.forEach
